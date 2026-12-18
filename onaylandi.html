@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hesap onayı · KuponTakipPro</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 520px; margin: 0 auto; padding: 64px 24px; line-height: 1.6; text-align: center; }
+  .icon { font-size: 56px; }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: 12px 0; }
+  p { opacity: .85; }
+  a.btn { display: inline-block; margin-top: 20px; padding: 14px 24px; border-radius: 12px; background: #257de0; color: #fff; text-decoration: none; font-weight: 700; }
+  footer { margin-top: 48px; font-size: .85rem; opacity: .7; }
+  footer a { margin: 0 8px; }
+</style>
+</head>
+<body>
+<div id="ok">
+  <div class="icon">✅</div>
+  <h1>Hesabın onaylandı</h1>
+  <p>E-posta adresin doğrulandı. KuponTakipPro uygulamasına dönüp e-posta ve şifrenle giriş yapabilirsin.</p>
+  <a class="btn" href="kupontakippro://profil">Uygulamayı aç</a>
+</div>
+<div id="err" hidden>
+  <div class="icon">⚠️</div>
+  <h1>Bağlantının süresi dolmuş</h1>
+  <p>Bu onay bağlantısı daha önce kullanılmış ya da süresi geçmiş olabilir. Hesabın zaten onaylandıysa uygulamadan giriş yapabilirsin; olmadıysa uygulamada tekrar kayıt olmayı dene.</p>
+  <a class="btn" href="kupontakippro://profil">Uygulamayı aç</a>
+</div>
+<footer><a href="gizlilik.html">Gizlilik</a><a href="kullanim.html">Kullanım Koşulları</a><a href="sorumlu-oyun.html">Sorumlu Oyun</a></footer>
+<script>
+  // Supabase hata durumunda adresin # kısmına error=... ekler
+  var h = new URLSearchParams(location.hash.slice(1));
+  var q = new URLSearchParams(location.search);
+  if (h.get('error') || q.get('error')) {
+    document.getElementById('ok').hidden = true;
+    document.getElementById('err').hidden = false;
+  }
+  // Oturum bilgisini (token) adres çubuğunda bırakma
+  if (location.hash) history.replaceState(null, '', location.pathname);
+</script>
+</body>
+</html>
