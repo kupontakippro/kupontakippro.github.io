@@ -26,13 +26,15 @@
 <div id="err" hidden>
   <div class="icon">⚠️</div>
   <h1>Bağlantının süresi dolmuş</h1>
-  <p>Bu onay bağlantısı daha önce kullanılmış ya da süresi geçmiş olabilir. Hesabın zaten onaylandıysa uygulamadan giriş yapabilirsin; olmadıysa uygulamada tekrar kayıt olmayı dene.</p>
+  <p>Bu onay bağlantısı daha önce kullanılmış ya da süresi geçmiş olabilir. Hesabın zaten onaylandıysa uygulamadan giriş yapabilirsin. Şifre sıfırlıyorsan uygulamada “Şifremi unuttum” ile yeni bir bağlantı iste.</p>
   <a class="btn" href="kupontakippro://profil">Uygulamayı aç</a>
 </div>
 <footer><a href="gizlilik.html">Gizlilik</a><a href="kullanim.html">Kullanım Koşulları</a><a href="sorumlu-oyun.html">Sorumlu Oyun</a></footer>
 <script>
-  // Supabase hata durumunda adresin # kısmına error=... ekler
+  // Şifre sıfırlama bağlantısı da buraya gelir (izinli adres): yeni şifre sayfasına aktar
   var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('type') === 'recovery') location.replace('sifre.html' + location.hash);
+  // Supabase hata durumunda adresin # kısmına error=... ekler
   var q = new URLSearchParams(location.search);
   if (h.get('error') || q.get('error')) {
     document.getElementById('ok').hidden = true;

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Yeni şifre · KuponTakipPro</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 420px; margin: 0 auto; padding: 56px 24px; line-height: 1.6; }
+  .center { text-align: center; }
+  .icon { font-size: 52px; }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: 12px 0; }
+  p { opacity: .85; }
+  label { display: block; font-weight: 600; margin-top: 16px; }
+  input { width: 100%; box-sizing: border-box; padding: 14px; margin-top: 6px; border-radius: 12px; border: 1px solid rgba(127,127,127,.4); font-size: 16px; background: transparent; color: inherit; }
+  button, a.btn { display: block; width: 100%; box-sizing: border-box; margin-top: 24px; padding: 14px; border: 0; border-radius: 12px; background: #257de0; color: #fff; font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  .err { color: #dc3c3d; font-weight: 600; min-height: 1.6em; }
+  footer { margin-top: 48px; font-size: .85rem; opacity: .7; text-align: center; }
+  footer a { margin: 0 8px; }
+</style>
+</head>
+<body>
+<div id="loading" class="center"><p>Bağlantı kontrol ediliyor…</p></div>
+
+<form id="form" hidden>
+  <div class="center"><div class="icon">🔑</div><h1>Yeni şifreni belirle</h1></div>
+  <label for="p1">Yeni şifre</label>
+  <input id="p1" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="p2">Yeni şifre (tekrar)</label>
+  <input id="p2" type="password" autocomplete="new-password" minlength="8" required>
+  <p class="err" id="msg"></p>
+  <button id="save" type="submit">Şifreyi kaydet</button>
+</form>
+
+<div id="done" class="center" hidden>
+  <div class="icon">✅</div>
+  <h1>Şifren değişti</h1>
+  <p>KuponTakipPro uygulamasına dönüp e-posta adresin ve yeni şifrenle giriş yapabilirsin.</p>
+  <a class="btn" href="kupontakippro://giris">Uygulamayı aç</a>
+</div>
+
+<div id="expired" class="center" hidden>
+  <div class="icon">⚠️</div>
+  <h1>Bağlantının süresi dolmuş</h1>
+  <p>Bu şifre sıfırlama bağlantısı kullanılmış ya da süresi geçmiş. Uygulamada Giriş Yap ekranından “Şifremi unuttum” diyerek yeni bir bağlantı iste.</p>
+  <a class="btn" href="kupontakippro://giris">Uygulamayı aç</a>
+</div>
+
+<footer><a href="gizlilik.html">Gizlilik</a><a href="kullanim.html">Kullanım Koşulları</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+  // Herkese açık (publishable) anahtar: uygulamanın içinde de bulunur, yetkiyi Supabase RLS kuralları sınırlar.
+  var SUPABASE_URL = 'https://uheidyyqalotdzkgmeoc.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_Nyt1m_2mu90PD11x0q3ylQ_x5HU5W1j';
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) { ['loading', 'form', 'done', 'expired'].forEach(function (x) { $(x).hidden = x !== id; }); }
+
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var query = new URLSearchParams(location.search);
+  if (hash.get('error') || query.get('error') || !hash.get('access_token')) {
+    show('expired');
+  } else {
+    var client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { detectSessionInUrl: true, persistSession: false, autoRefreshToken: false, flowType: 'implicit' },
+    });
+    client.auth.getSession().then(function (res) {
+      // Oturum bilgisini adres çubuğunda bırakma
+      history.replaceState(null, '', location.pathname);
+      show(res.data.session ? 'form' : 'expired');
+    });
+
+    $('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p1 = $('p1').value, p2 = $('p2').value;
+      if (p1.length < 8) { $('msg').textContent = 'Şifre en az 8 karakter olmalı.'; return; }
+      if (p1 !== p2) { $('msg').textContent = 'Şifreler aynı değil.'; return; }
+      $('msg').textContent = '';
+      $('save').disabled = true;
+      client.auth.updateUser({ password: p1 }).then(function (res) {
+        $('save').disabled = false;
+        if (res.error) {
+          $('msg').textContent = /different from the old/i.test(res.error.message)
+            ? 'Yeni şifre eskisiyle aynı olamaz.'
+            : 'Şifre kaydedilemedi: ' + res.error.message;
+          return;
+        }
+        client.auth.signOut();
+        show('done');
+      });
+    });
+  }
+</script>
+</body>
+</html>
